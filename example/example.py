@@ -11,7 +11,7 @@ from deep_trainer import PytorchTrainer
 from deep_trainer.pytorch import metric
 
 
-def main(checkpoint, epochs, lr, batch_size, weight_decay, device, use_amp, override_optim_hp):  # noqa: PLR0913
+def main(checkpoint, epochs, lr, batch_size, weight_decay, device, use_amp, override_optim_hp):  # noqa: PLR0913, PLR0917
     """Train & evaluate a PreActResNet18 on Cifar10."""
     # Data
     transform_train = torchvision.transforms.Compose(
@@ -58,7 +58,15 @@ def main(checkpoint, epochs, lr, batch_size, weight_decay, device, use_amp, over
     )
 
     # Trainer
-    trainer = PytorchTrainer(model, optimizer, scheduler, metrics_handler, device, save_mode="small", use_amp=use_amp)
+    trainer = PytorchTrainer(
+        model,
+        optimizer,
+        scheduler=scheduler,
+        metrics_handler=metrics_handler,
+        device=device,
+        save_mode="small",
+        use_amp=use_amp,
+    )
 
     if checkpoint:
         print(f"Reload from {checkpoint}")

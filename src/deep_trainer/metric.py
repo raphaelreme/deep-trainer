@@ -90,7 +90,7 @@ class Metric:
         minimize (bool): Whether "lower is better" when selecting the best checkpoint.
     """
 
-    def __init__(self, display_name: str | None = None, train: bool = True, evaluate: bool = True, minimize=True):
+    def __init__(self, display_name: str | None = None, *, train: bool = True, evaluate: bool = True, minimize=True):
         self.prerequisites: set[Prerequisite] = set()
         self.last_value = float("nan")
         self.display_name = display_name or self.__class__.__name__
@@ -189,7 +189,7 @@ class MetricsHandler:
 
         return sorted_prerequisites
 
-    def train(self, training: bool = True) -> None:
+    def train(self, *, training: bool = True) -> None:
         """Switch to training metrics.
 
         Args:
@@ -199,7 +199,7 @@ class MetricsHandler:
 
     def eval(self) -> None:
         """Switch to evaluation metrics."""
-        self.train(False)
+        self.train(training=False)
 
     def get_validation_metric(self) -> Metric | None:
         """Get the metric which is used as the model-selection criterion.
@@ -287,6 +287,7 @@ class PytorchMetric(Metric):
         self,
         loss_function: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
         display_name: str | None = None,
+        *,
         train: bool = True,
         evaluate: bool = True,
         minimize: bool = True,
@@ -328,8 +329,8 @@ class Accuracy(PytorchMetric):
         - Predictions are expected to be class scores/logits of shape `(N, C)`.
     """
 
-    def __init__(self, train: bool = True, evaluate: bool = True):
-        super().__init__(self._compute, "Accuracy", train, evaluate, False)
+    def __init__(self, *, train: bool = True, evaluate: bool = True):
+        super().__init__(self._compute, "Accuracy", train=train, evaluate=evaluate, minimize=False)
 
     @staticmethod
     def _compute(predictions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
@@ -345,8 +346,8 @@ class Error(PytorchMetric):
         - Predictions are expected to be class scores/logits of shape `(N, C)`.
     """
 
-    def __init__(self, train: bool = True, evaluate: bool = True):
-        super().__init__(self._compute, "Error", train, evaluate, True)
+    def __init__(self, *, train: bool = True, evaluate: bool = True):
+        super().__init__(self._compute, "Error", train=train, evaluate=evaluate, minimize=True)
 
     @staticmethod
     def _compute(predictions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
@@ -364,8 +365,8 @@ class TopK(PytorchMetric):
         - Predictions are expected to be class scores/logits of shape `(N, C)`.
     """
 
-    def __init__(self, k: int, train: bool = True, evaluate: bool = True):
-        super().__init__(self._compute, f"Top-{k}", train, evaluate, False)
+    def __init__(self, k: int, *, train: bool = True, evaluate: bool = True):
+        super().__init__(self._compute, f"Top-{k}", train=train, evaluate=evaluate, minimize=False)
         self.k = k
 
     def _compute(self, predictions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
@@ -386,8 +387,8 @@ class BalancedAccuracy(Metric):
         - Predictions are expected to be class scores/logits of shape `(N, C)`.
     """
 
-    def __init__(self, train: bool = True, evaluate: bool = True):
-        super().__init__("BalancedAccuracy", train, evaluate, False)
+    def __init__(self, *, train: bool = True, evaluate: bool = True):
+        super().__init__("BalancedAccuracy", train=train, evaluate=evaluate, minimize=False)
         self.target_occurrences: dict[int, int] = {}
         self.true_positives: dict[int, int] = {}
 
@@ -490,9 +491,9 @@ class Recall(Metric):
     """
 
     def __init__(
-        self, confusion_prerequisite: ConfusionMatrix, average="macro", train: bool = True, evaluate: bool = True
+        self, confusion_prerequisite: ConfusionMatrix, average="macro", *, train: bool = True, evaluate: bool = True
     ):
-        super().__init__(f"Recall-{average}", train, evaluate, False)
+        super().__init__(f"Recall-{average}", train=train, evaluate=evaluate, minimize=False)
         self.prerequisites.add(confusion_prerequisite)
         self.confusion_matrix = confusion_prerequisite
 
@@ -548,9 +549,9 @@ class Precision(Metric):
     """
 
     def __init__(
-        self, confusion_prerequisite: ConfusionMatrix, average="macro", train: bool = True, evaluate: bool = True
+        self, confusion_prerequisite: ConfusionMatrix, average="macro", *, train: bool = True, evaluate: bool = True
     ):
-        super().__init__(f"Precision-{average}", train, evaluate, False)
+        super().__init__(f"Precision-{average}", train=train, evaluate=evaluate, minimize=False)
         self.prerequisites.add(confusion_prerequisite)
         self.confusion_matrix = confusion_prerequisite
 
@@ -610,7 +611,7 @@ class F1(Metric):
     """
 
     def __init__(
-        self, confusion_prerequisite: ConfusionMatrix, average="macro", train: bool = True, evaluate: bool = True
+        self, confusion_prerequisite: ConfusionMatrix, average="macro", *, train: bool = True, evaluate: bool = True
     ):
         """Constructor.
 
@@ -624,7 +625,7 @@ class F1(Metric):
             train (bool): Use it for training
             evaluate (bool): Use it for evaluation
         """
-        super().__init__(f"F1-{average}", train, evaluate, False)
+        super().__init__(f"F1-{average}", train=train, evaluate=evaluate, minimize=False)
         self.prerequisites.add(confusion_prerequisite)
         self.confusion_matrix = confusion_prerequisite
 

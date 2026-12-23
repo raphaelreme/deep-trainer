@@ -81,7 +81,6 @@ lint.ignore = [
     "D100",  # Module docstring
     "D107",  # __init__ docstring
     "EM", "TRY003",  # Let's rely on standard exceptions
-    "FBT",  # Ignore boolean trap
     "FIX", "TD",  # Ignore TODO, FIXME, XXX
     "CPY001",  # Copyright
 ]

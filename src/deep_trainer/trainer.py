@@ -114,7 +114,7 @@ def cyclic_iterator(iterable: Iterable) -> Generator:
     while True:
         try:
             yield next(iterator)
-        except StopIteration:  # noqa: PERF203
+        except StopIteration:
             iterator = iter(iterable)
 
 
@@ -172,13 +172,14 @@ class PytorchTrainer:
         self,
         model: torch.nn.Module,
         optimizer: torch.optim.Optimizer,
+        *,
         scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
         metrics_handler: metric.MetricsHandler | None = None,
         device: torch.device | None = None,
         logger: dt_logging.TrainLogger | None = None,
         output_dir: str | os.PathLike = "./experiments",
         save_mode: str = "never",
-        use_amp: bool = False,
+        use_amp: bool = False,  # TODO: support bf16 as well as fp16
     ):
         """Create a Trainer for the training loop orchestration.
 
@@ -454,6 +455,7 @@ class PytorchTrainer:
         train_loader: torch.utils.data.DataLoader,
         criterion: Callable[..., torch.Tensor],
         val_loader: torch.utils.data.DataLoader | None = None,
+        *,
         epoch_size: int = 0,
     ) -> PytorchTrainer:
         """Train the model for a number of epochs.
@@ -482,7 +484,7 @@ class PytorchTrainer:
         # If no validation metric, let's create one from the train criterion
         no_validation_metric = self.metrics_handler.get_validation_metric() is None
         if no_validation_metric:
-            self.metrics_handler.metrics.insert(0, metric.PytorchMetric(criterion, "Loss", False, True, True))
+            self.metrics_handler.metrics.insert(0, metric.PytorchMetric(criterion, "Loss", train=False))
             self.metrics_handler.set_validation_metric(0)
 
         train_iterator = cyclic_iterator(train_loader)
@@ -610,7 +612,7 @@ class PytorchTrainer:
 
         torch.save(state, self.output_dir / "checkpoints" / filename)
 
-    def load(self, path: str | os.PathLike, strict: bool = False, restore_optim_hp: bool = True) -> None:
+    def load(self, path: str | os.PathLike, *, strict: bool = False, restore_optim_hp: bool = True) -> None:
         """Restore trainer state from a checkpoint.
 
         Loads (when present) the following from `path`:
