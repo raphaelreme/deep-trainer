@@ -29,8 +29,7 @@ classifiers = [
 
 requires-python = ">=3.11"
 dependencies = [
-    "setuptools<82",  # to include pkg_resources for tensorboard...
-    "tensorboard",  # TODO: Drop tensorboard dependency as it is not maintained for python>=3.12
+    "tensorboard",
     "torch>=2.3.0",
     "tqdm",
     "typing-extensions ; python_full_version < '3.12'",

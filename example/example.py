@@ -7,8 +7,7 @@ import torch.utils.data
 import torchvision  # type: ignore[import-untyped]
 from torch_resnet import PreActResNet18
 
-from deep_trainer import PytorchTrainer
-from deep_trainer.pytorch import metric
+from deep_trainer import PytorchTrainer, metric
 
 
 def main(checkpoint, epochs, lr, batch_size, weight_decay, device, use_amp, override_optim_hp):  # noqa: PLR0913, PLR0917
