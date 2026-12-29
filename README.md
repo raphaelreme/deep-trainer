@@ -113,9 +113,9 @@ trainer = PytorchTrainer(
     model,
     optimizer,
     scheduler=scheduler,
-    save_mode="small",   # keep best + last checkpoint
+    save_mode="small",  # keep best + last checkpoint
     device=device,
-    use_amp=True,        # optional mixed precision
+    use_amp=True,  # optional mixed precision
 )
 
 trainer.train(
